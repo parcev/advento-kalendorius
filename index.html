@@ -335,9 +335,42 @@
       display: grid;
       padding: 20px;
       place-items: center;
-      background: rgba(5, 10, 25, 0.82);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 115%, rgba(131, 227, 194, 0.22), transparent 35%),
+        radial-gradient(circle at 18% 20%, rgba(137, 112, 216, 0.18), transparent 28%),
+        rgba(5, 10, 25, 0.82);
       backdrop-filter: blur(12px);
       animation: fade-in 200ms ease both;
+    }
+
+    .modal-backdrop::before,
+    .modal-backdrop::after {
+      position: absolute;
+      pointer-events: none;
+      content: "";
+    }
+
+    .modal-backdrop::before {
+      inset: -35%;
+      opacity: 0.78;
+      background:
+        radial-gradient(ellipse at 30% 34%, rgba(131, 227, 194, 0.28), transparent 18%),
+        radial-gradient(ellipse at 68% 38%, rgba(196, 144, 210, 0.22), transparent 20%);
+      filter: blur(18px);
+      animation: modal-aurora 8s ease-in-out infinite alternate;
+    }
+
+    .modal-backdrop::after {
+      inset: 0;
+      opacity: 0.72;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 58%),
+        radial-gradient(1.5px 1.5px at 74% 23%, #d7ecf6 50%, transparent 58%),
+        radial-gradient(2px 2px at 38% 67%, #fff 50%, transparent 58%),
+        radial-gradient(1.5px 1.5px at 88% 72%, #c4e6ed 50%, transparent 58%);
+      background-size: 230px 210px;
+      animation: modal-snow 7s linear infinite;
     }
 
     .modal-backdrop[hidden] {
@@ -347,6 +380,8 @@
     .modal-card {
       position: relative;
       width: min(100%, 440px);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
       padding: 42px 32px 32px;
       border: 1px solid rgba(255, 255, 255, 0.82);
       border-radius: 5px 28px 5px 25px;
@@ -356,7 +391,37 @@
         linear-gradient(145deg, #fff5e3, #e6d9cf);
       box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55), 0 0 55px rgba(131, 227, 194, 0.12);
       text-align: center;
-      animation: modal-enter 200ms ease both;
+      animation: modal-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .modal-card::before,
+    .modal-card::after {
+      position: absolute;
+      pointer-events: none;
+      content: "✦";
+      color: #a94c67;
+      font-size: 0.9rem;
+      opacity: 0;
+      animation: modal-sparkle 1.8s ease-in-out 500ms infinite;
+    }
+
+    .modal-card::before {
+      top: 18px;
+      left: 18px;
+    }
+
+    .modal-card::after {
+      right: 20px;
+      bottom: 18px;
+      animation-delay: 900ms;
+    }
+
+    .modal-backdrop.is-closing {
+      animation: fade-out 180ms ease both;
+    }
+
+    .modal-backdrop.is-closing .modal-card {
+      animation: modal-exit 180ms ease both;
     }
 
     .close-button {
@@ -410,6 +475,260 @@
       font-size: clamp(1.1rem, 4vw, 1.35rem);
       line-height: 1.5;
       text-wrap: balance;
+      white-space: pre-line;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+      margin: -8px 0 20px;
+    }
+
+    .quiz-option {
+      min-height: 48px;
+      padding: 11px 16px;
+      border: 2px solid rgba(23, 36, 59, 0.16);
+      border-radius: 12px 4px 12px 4px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.58);
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: #83bca9;
+      background: #effaf4;
+      transform: translateY(-2px);
+    }
+
+    .quiz-option.is-correct {
+      border-color: #2f8068;
+      color: #174f40;
+      background: #d8f1e5;
+    }
+
+    .quiz-option.is-wrong {
+      border-color: #ad4f66;
+      color: #7a3144;
+      background: #f7dde4;
+      animation: answer-shake 320ms ease;
+    }
+
+    .quiz-option:disabled {
+      cursor: default;
+    }
+
+    .quiz-result {
+      min-height: 58px;
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .quiz-result.is-correct {
+      color: #174f40;
+      background: #d8f1e5;
+    }
+
+    .quiz-result.is-wrong {
+      color: #7a3144;
+      background: #f7dde4;
+    }
+
+    .hidden-puzzle {
+      margin: -8px 0 22px;
+    }
+
+    .hidden-puzzle[hidden] {
+      display: none;
+    }
+
+    .hidden-puzzle__progress {
+      margin: 0 0 9px;
+      color: #a94c67;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hidden-scene {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      overflow: hidden;
+      border: 2px solid rgba(23, 36, 59, 0.14);
+      border-radius: 18px 5px 18px 5px;
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgba(23, 36, 59, 0.06) 50%, transparent 50.5%) 0 0 / 54px 54px,
+        linear-gradient(#9cc6c8 0 58%, #b78762 58% 62%, #8a5d45 62%);
+      box-shadow: 0 8px 18px rgba(23, 36, 59, 0.12);
+    }
+
+    .hidden-scene__window {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 82px;
+      height: 76px;
+      border: 7px solid #fff2d7;
+      border-radius: 5px;
+      background:
+        linear-gradient(90deg, transparent 47%, #fff2d7 48% 52%, transparent 53%),
+        linear-gradient(transparent 47%, #fff2d7 48% 52%, transparent 53%),
+        linear-gradient(145deg, #263653, #17233c);
+      box-shadow: 0 4px 0 rgba(23, 36, 59, 0.12);
+    }
+
+    .hidden-scene__window::after {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      color: #fff4df;
+      content: "✦";
+      font-size: 9px;
+    }
+
+    .hidden-scene__tree {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      width: 104px;
+      height: 145px;
+      transform: translateX(-50%);
+    }
+
+    .hidden-scene__tree::before {
+      position: absolute;
+      right: 31px;
+      bottom: -3px;
+      width: 42px;
+      height: 18px;
+      border-radius: 50%;
+      background: #c89068;
+      content: "";
+    }
+
+    .hidden-scene__tree-layer {
+      position: absolute;
+      left: 50%;
+      width: 104px;
+      height: 62px;
+      border-radius: 50%;
+      background: #3c7359;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      transform: translateX(-50%);
+    }
+
+    .hidden-scene__tree-layer:nth-child(1) { top: 0; width: 64px; background: #477d61; }
+    .hidden-scene__tree-layer:nth-child(2) { top: 35px; width: 88px; background: #3d7156; }
+    .hidden-scene__tree-layer:nth-child(3) { top: 70px; width: 104px; background: #35684f; }
+
+    .hidden-scene__garland {
+      position: absolute;
+      z-index: 2;
+      top: 57px;
+      left: 20px;
+      width: 64px;
+      height: 72px;
+      border-bottom: 4px dotted #ffd68a;
+      border-radius: 50%;
+      transform: rotate(8deg);
+    }
+
+    .hidden-scene__fireplace {
+      position: absolute;
+      right: 14px;
+      bottom: 20px;
+      width: 92px;
+      height: 86px;
+      border: 9px solid #f1dfc5;
+      border-bottom-width: 14px;
+      border-radius: 8px 8px 2px 2px;
+      background: linear-gradient(145deg, #7d4d45, #4a3031);
+    }
+
+    .hidden-scene__fireplace::before {
+      position: absolute;
+      right: 22px;
+      bottom: 12px;
+      width: 28px;
+      height: 32px;
+      color: #ffd68a;
+      content: "♨";
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .hidden-scene__mantel {
+      position: absolute;
+      right: 9px;
+      bottom: 108px;
+      width: 102px;
+      height: 9px;
+      border-radius: 3px;
+      background: #fff1d6;
+      box-shadow: 0 5px 0 #7d4d45;
+    }
+
+    .hidden-scene__gift {
+      position: absolute;
+      z-index: 3;
+      bottom: 17px;
+      width: 42px;
+      height: 36px;
+      border: 3px solid #fff1d6;
+      background: #c95f72;
+      box-shadow: inset 0 0 0 5px #c95f72, inset 0 0 0 8px #83bca9;
+    }
+
+    .hidden-scene__gift--one { left: 30px; transform: rotate(-4deg); }
+    .hidden-scene__gift--two { left: 66px; width: 36px; height: 29px; background: #b7a9d3; }
+
+    .hidden-object {
+      position: absolute;
+      z-index: 8;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      place-items: center;
+      border: 2px solid transparent;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 2px rgba(23, 36, 59, 0.24));
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .hidden-object:hover,
+    .hidden-object:focus-visible {
+      border-color: #fff4df;
+      background: rgba(255, 244, 223, 0.42);
+      transform: scale(1.12);
+      outline: none;
+    }
+
+    .hidden-object.is-found {
+      border-color: #2f8068;
+      background: #d8f1e5;
+      box-shadow: 0 0 0 3px rgba(47, 128, 104, 0.18);
+      filter: none;
+      transform: scale(0.82);
+      cursor: default;
+    }
+
+    .hidden-puzzle__result {
+      min-height: 30px;
+      margin: 8px 0 0;
+      color: #174f40;
+      font-size: 0.88rem;
+      font-weight: 800;
     }
 
     .modal-button {
@@ -432,7 +751,7 @@
 
     .celebration-layer {
       position: fixed;
-      z-index: 20;
+      z-index: 9999;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
@@ -464,13 +783,22 @@
     }
 
     .celebration-particle--firework {
-      width: 5px;
-      height: 5px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       color: var(--particle-color);
       background: currentColor;
-      box-shadow: 0 0 12px currentColor;
+      box-shadow: 0 0 8px 3px currentColor, 0 0 20px currentColor;
       animation-name: firework-burst;
+    }
+
+    .celebration-particle--firework-ring {
+      width: 80px;
+      height: 80px;
+      border: 5px solid var(--particle-color);
+      border-radius: 50%;
+      box-shadow: 0 0 18px var(--particle-color);
+      animation-name: firework-ring;
     }
 
     .celebration-particle--ribbon {
@@ -680,8 +1008,39 @@
     }
 
     @keyframes modal-enter {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(24px) scale(0.82) rotate(-2deg); }
+      55% { opacity: 1; transform: translateY(-8px) scale(1.025) rotate(0.5deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+
+    @keyframes modal-exit {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(16px) scale(0.94); }
+    }
+
+    @keyframes fade-out {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes modal-aurora {
+      0% { transform: translate3d(-3%, 1%, 0) scale(0.96) rotate(-2deg); }
+      100% { transform: translate3d(4%, -2%, 0) scale(1.08) rotate(3deg); }
+    }
+
+    @keyframes modal-snow {
+      to { background-position: 20px 210px, -10px 210px, 15px 210px, -20px 210px; }
+    }
+
+    @keyframes modal-sparkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0); }
+      50% { opacity: 1; transform: scale(1.35) rotate(25deg); }
+    }
+
+    @keyframes answer-shake {
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
     }
 
     @keyframes card-celebrate {
@@ -709,9 +1068,15 @@
 
     @keyframes firework-burst {
       0% { opacity: 0; transform: translate(0, 0) scale(0.2); }
-      10% { opacity: 1; }
+      10% { opacity: 1; transform: translate(0, 0) scale(1.4); }
       65% { opacity: 1; }
-      100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(0); }
+      100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(0.35); }
+    }
+
+    @keyframes firework-ring {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
     }
 
     @keyframes ribbon-swish {
@@ -842,6 +1207,30 @@
       <p class="modal-day" id="modal-day"></p>
       <h2 id="challenge-title">Advento iššūkis</h2>
       <p class="modal-content" id="challenge-description">Šios dienos iššūkis dar laukia!</p>
+      <div class="hidden-puzzle" id="hidden-puzzle" hidden>
+        <p class="hidden-puzzle__progress" id="hidden-puzzle-progress">Rasta: 0 / 5</p>
+        <div class="hidden-scene" aria-label="Kalėdinė patalpa. Surask penkis paslėptus daiktus." role="group">
+          <div class="hidden-scene__window" aria-hidden="true"></div>
+          <div class="hidden-scene__mantel" aria-hidden="true"></div>
+          <div class="hidden-scene__fireplace" aria-hidden="true"></div>
+          <div class="hidden-scene__tree" aria-hidden="true">
+            <span class="hidden-scene__tree-layer"></span>
+            <span class="hidden-scene__tree-layer"></span>
+            <span class="hidden-scene__tree-layer"></span>
+            <span class="hidden-scene__garland"></span>
+          </div>
+          <div class="hidden-scene__gift hidden-scene__gift--one" aria-hidden="true"></div>
+          <div class="hidden-scene__gift hidden-scene__gift--two" aria-hidden="true"></div>
+          <button class="hidden-object" type="button" data-object="snaigė" aria-label="Snaigė" style="top: 8px; right: 92px;">❄</button>
+          <button class="hidden-object" type="button" data-object="varpelis" aria-label="Varpelis" style="top: 96px; left: 188px;">🔔</button>
+          <button class="hidden-object" type="button" data-object="lazdelė" aria-label="Saldainio lazdelė" style="bottom: 20px; left: 96px;">🍬</button>
+          <button class="hidden-object" type="button" data-object="kumštinė pirštinė" aria-label="Kumštinė pirštinė" style="bottom: 43px; right: 9px;">🧤</button>
+          <button class="hidden-object" type="button" data-object="elnukas" aria-label="Elnukas" style="bottom: 88px; right: 104px;">🦌</button>
+        </div>
+        <p class="hidden-puzzle__result" id="hidden-puzzle-result" role="status" aria-live="polite"></p>
+      </div>
+      <div class="quiz-options" id="quiz-options" hidden></div>
+      <p class="quiz-result" id="quiz-result" hidden></p>
       <button class="modal-button" id="return-button" type="button">Grįžti į kalendorių</button>
     </section>
   </div>
@@ -855,7 +1244,26 @@
       const STORAGE_KEY = "advento-kalendorius-opened";
       const days = Array.from({ length: 10 }, (_, index) => ({
         id: index + 15,
-        content: "Šios dienos iššūkis dar laukia!"
+        content: [
+          "Kurioje vietoje Kalėdų Senelis geriausiai pailsėtų?",
+          "Kodėl Kalėdų Senelio elfas nenorėjo dainuoti? \nJis vis laiką dainavo „taip, taip, taip“ – ir nieko daugiau!",
+          "Tavo Kalėdų iššūkis: per 5 minutes sukurk kuo humoristiškesnį Kalėdinį sveikinimą – jame turi būti eglutė, dovanų dėžė ir elfas.",
+          "Slaptas Elfiškas vardas: paimk pirmą savo vardą, pridėk „-Bell“ ir pasirink mėgstamiausio Kalėdų daikto priesagą. Pavyzdys: Eglė → Eglė-Bell-Snaigė. Koks tavo elfiškas vardas?",
+          "Mįslė: turi 24 langelius ir kiekvieną dieną slepia staigmeną. Kas tai?",
+          "Surask šiuos 5 paslėptus Kalėdinius daiktus: snaigę, varpelį, saldainio lazdelę, kumštinę pirštinę ir elnuką.",
+          "Kalėdinė dėkingumo kortelė: parašyk vieną sakinį asmeniui, kuriam nori dėkoti už pagalbą ar gerą žodį šiemet.",
+          "Nupiešk Kalėdų monstrą: jis turi 3 akis, 2 ragus, 1 šalmą ir 0 baimės. Koks jo vardas ir specialusis sugebėjimas?",
+          "Tęsk dainą: „Kalėdos, Kalėdos, smagiai mus šis vakaras…“ \nTęsk keturiomis eilutėmis – kiekvienas žodis turi prasidėti nauja raide: K-A-L-Ė-D-O-S!",
+          "Kūčių iššūkis: užrašyk 12 Kūčių patiekalų, kuriuos norėtum pavaišinti savo artimuosius. Kartu pasirink vieną, kurį šiandien gamintumėte visi kartu!"
+        ][index],
+        hiddenObjects: index === 5,
+        quiz: index === 0
+          ? {
+              options: ["Kalnų eglėje", "Šiaurės elnių patale", "Kitų planetų stotyje"],
+              correctIndex: 1,
+              explanation: "Teisingai: šiauriniame sandėlyje šalia elnių net ir Kalėdų Senelis išgirsta labiausiai."
+            }
+          : null
       }));
       const motifs = ["✦", "❄", "✧", "♡", "♢", "☾", "✷", "♧", "❋", "✩"];
 
@@ -866,6 +1274,11 @@
       const modalDay = document.getElementById("modal-day");
       const closeButton = document.getElementById("close-button");
       const returnButton = document.getElementById("return-button");
+      const quizOptions = document.getElementById("quiz-options");
+      const quizResult = document.getElementById("quiz-result");
+      const hiddenPuzzle = document.getElementById("hidden-puzzle");
+      const hiddenPuzzleProgress = document.getElementById("hidden-puzzle-progress");
+      const hiddenPuzzleResult = document.getElementById("hidden-puzzle-result");
       const celebrationLayer = document.getElementById("celebration-layer");
       let openedDays = readOpenedDays();
       let activeDayButton = null;
@@ -1038,6 +1451,14 @@
 
       function createFirework(originX, originY, count) {
         const colors = ["#83e3c2", "#ff9e80", "#ffd68a", "#c4e6ed", "#fff4df"];
+
+        const ring = createParticle("firework-ring", originX - 40, originY - 40);
+        ring.style.setProperty("--particle-color", colors[0]);
+        ring.style.setProperty("--particle-duration", "1100ms");
+        ring.style.animationDelay = "0ms";
+        celebrationLayer.append(ring);
+        finishParticle(ring);
+
         for (let index = 0; index < count; index += 1) {
           const angle = (Math.PI * 2 * index) / count;
           const distance = 80 + Math.random() * 125;
@@ -1050,6 +1471,30 @@
           celebrationLayer.append(particle);
           finishParticle(particle);
         }
+      }
+
+      function createAnswerCelebration(selectedButton) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const rect = selectedButton.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+
+        createFirework(originX, originY - 20, 42);
+        createConfetti(originX, originY, 38);
+
+        const positions = [
+          [window.innerWidth * 0.22, window.innerHeight * 0.28, 34],
+          [window.innerWidth * 0.78, window.innerHeight * 0.28, 34],
+          [window.innerWidth * 0.38, window.innerHeight * 0.15, 28],
+          [window.innerWidth * 0.62, window.innerHeight * 0.18, 28]
+        ];
+
+        positions.forEach(([x, y, count], index) => {
+          window.setTimeout(() => createFirework(x, y, count), 180 + index * 180);
+        });
+
+        window.setTimeout(() => createConfetti(window.innerWidth * 0.5, window.innerHeight * 0.32, 50), 520);
       }
 
       function renderDays() {
@@ -1095,13 +1540,106 @@
         grid.replaceChildren(fragment);
       }
 
+      function renderQuiz(day) {
+        quizOptions.replaceChildren();
+        quizOptions.hidden = true;
+        quizResult.hidden = true;
+        quizResult.className = "quiz-result";
+        quizResult.textContent = "";
+
+        if (!day.quiz) return;
+
+        quizOptions.hidden = false;
+        day.quiz.options.forEach((option, optionIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "quiz-option";
+          button.textContent = `${String.fromCharCode(65 + optionIndex)}. ${option}`;
+          button.addEventListener("click", () => selectQuizAnswer(day, optionIndex, button));
+          quizOptions.append(button);
+        });
+      }
+
+      function renderHiddenPuzzle(day) {
+        hiddenPuzzle.hidden = !day.hiddenObjects;
+        if (!day.hiddenObjects) return;
+
+        const objects = Array.from(hiddenPuzzle.querySelectorAll(".hidden-object"));
+        objects.forEach((button) => {
+          button.classList.remove("is-found");
+          button.disabled = false;
+        });
+        hiddenPuzzleProgress.textContent = "Rasta: 0 / 5";
+        hiddenPuzzleResult.textContent = "";
+
+        objects.forEach((button) => {
+          button.onclick = () => findHiddenObject(button, objects);
+        });
+      }
+
+      function findHiddenObject(button, objects) {
+        if (button.classList.contains("is-found")) return;
+
+        button.classList.add("is-found");
+        button.disabled = true;
+
+        const foundCount = objects.filter((object) => object.classList.contains("is-found")).length;
+        hiddenPuzzleProgress.textContent = `Rasta: ${foundCount} / ${objects.length}`;
+
+        if (foundCount === objects.length) {
+          hiddenPuzzleResult.textContent = "Puiku! Suradai visus 5 Kalėdiniai daiktus!";
+          createAnswerCelebration(button);
+        } else {
+          hiddenPuzzleResult.textContent = `Suradai: ${button.dataset.object}!`;
+          createSparkles(
+            button.getBoundingClientRect().left + button.offsetWidth / 2,
+            button.getBoundingClientRect().top + button.offsetHeight / 2,
+            8
+          );
+        }
+      }
+
+      function selectQuizAnswer(day, selectedIndex, selectedButton) {
+        const isCorrect = selectedIndex === day.quiz.correctIndex;
+        const buttons = quizOptions.querySelectorAll(".quiz-option");
+
+        buttons.forEach((button, buttonIndex) => {
+          button.disabled = true;
+          if (buttonIndex === day.quiz.correctIndex) {
+            button.classList.add("is-correct");
+          }
+        });
+
+        if (!isCorrect) {
+          selectedButton.classList.add("is-wrong");
+        }
+
+        quizResult.hidden = false;
+        quizResult.className = `quiz-result ${isCorrect ? "is-correct" : "is-wrong"}`;
+        quizResult.textContent = `${isCorrect ? "Teisingai! " : "Neteisingai. "}${day.quiz.explanation}`;
+        quizResult.setAttribute("role", "status");
+        quizResult.setAttribute("aria-live", "polite");
+
+        if (isCorrect) {
+          createAnswerCelebration(selectedButton);
+        } else {
+          const rect = selectedButton.getBoundingClientRect();
+          createSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+        }
+      }
+
       function openDay(id, button) {
         const day = days.find((item) => item.id === id);
         if (!day) return;
 
         activeDayButton = button;
         modalDay.textContent = `${id} diena`;
+        document.getElementById("challenge-title").textContent = day.hiddenObjects
+          ? "Surask paslėptus daiktus"
+          : "Advento iššūkis";
         document.getElementById("challenge-description").textContent = day.content;
+        renderQuiz(day);
+        renderHiddenPuzzle(day);
 
         if (!openedDays.includes(id)) {
           const sourceRect = button.getBoundingClientRect();
@@ -1116,27 +1654,38 @@
         document.body.style.overflow = "hidden";
         app.setAttribute("aria-hidden", "true");
         app.setAttribute("inert", "");
+        backdrop.classList.remove("is-closing");
         backdrop.hidden = false;
+        dialog.style.animation = "none";
+        void dialog.offsetWidth;
+        dialog.style.animation = "";
         closeButton.focus();
       }
 
       function closeModal() {
         if (backdrop.hidden) return;
-        backdrop.hidden = true;
-        app.removeAttribute("aria-hidden");
-        app.removeAttribute("inert");
-        document.body.style.overflow = previousBodyOverflow;
+        if (backdrop.classList.contains("is-closing")) return;
 
-        if (activeDayButton && activeDayButton.isConnected) {
-          activeDayButton.focus();
-        } else {
-          document.querySelector("h1").focus();
-        }
+        backdrop.classList.add("is-closing");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.setTimeout(() => {
+          backdrop.hidden = true;
+          backdrop.classList.remove("is-closing");
+          app.removeAttribute("aria-hidden");
+          app.removeAttribute("inert");
+          document.body.style.overflow = previousBodyOverflow;
+
+          if (activeDayButton && activeDayButton.isConnected) {
+            activeDayButton.focus();
+          } else {
+            document.querySelector("h1").focus();
+          }
+        }, reducedMotion ? 0 : 180);
       }
 
       function trapFocus(event) {
         if (event.key !== "Tab") return;
-        const focusable = [closeButton, returnButton];
+        const focusable = Array.from(dialog.querySelectorAll("button:not(:disabled)"));
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
 
