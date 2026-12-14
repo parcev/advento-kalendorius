@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a31">
+  <title>Advento kalendorius</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      --night: #111a31;
+      --deep-night: #091224;
+      --snow: #fff4df;
+      --ice: #c4e6ed;
+      --aurora: #83e3c2;
+      --coral: #ff9e80;
+      --ink: #17243b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--snow);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(100, 169, 181, 0.22), transparent 52%),
+        linear-gradient(155deg, #182442 0%, var(--night) 47%, var(--deep-night) 100%);
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      content: "";
+    }
+
+    body::before {
+      inset: -16vh -20vw auto;
+      height: 72vh;
+      opacity: 0.72;
+      background:
+        radial-gradient(ellipse at 20% 38%, rgba(83, 225, 179, 0.25), transparent 33%),
+        radial-gradient(ellipse at 73% 26%, rgba(139, 112, 218, 0.27), transparent 37%),
+        radial-gradient(ellipse at 48% 70%, rgba(53, 141, 172, 0.17), transparent 42%);
+      filter: blur(28px);
+      transform-origin: 50% 0;
+      animation: aurora-drift 19s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      inset: 0;
+      opacity: 0.62;
+      background-image:
+        radial-gradient(2px 2px at 25px 35px, rgba(255, 255, 255, 0.84) 50%, transparent 57%),
+        radial-gradient(1.5px 1.5px at 105px 118px, rgba(215, 239, 255, 0.82) 50%, transparent 57%),
+        radial-gradient(3px 3px at 190px 72px, rgba(255, 255, 255, 0.72) 50%, transparent 57%),
+        radial-gradient(1.5px 1.5px at 258px 184px, rgba(255, 224, 199, 0.8) 50%, transparent 57%);
+      background-size: 300px 230px;
+      animation: snowfall 27s linear infinite;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .calendar-app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      width: min(100%, 1080px);
+      min-height: 100vh;
+      margin: 0 auto;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(42px, 7vh, 78px) clamp(20px, 5vw, 58px);
+    }
+
+    .calendar-header {
+      position: relative;
+      display: flex;
+      min-height: 190px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 36px;
+      padding: 0 4px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 13px;
+      color: var(--aurora);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--snow);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-size: clamp(2.55rem, 6vw, 4.65rem);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.99;
+      text-wrap: balance;
+    }
+
+    h1 em {
+      color: var(--coral);
+      font-weight: 400;
+    }
+
+    .header-intro {
+      max-width: 430px;
+      margin: 17px 0 0;
+      color: rgba(235, 239, 250, 0.69);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .edition-stamp {
+      position: relative;
+      display: grid;
+      width: 132px;
+      height: 132px;
+      flex: 0 0 auto;
+      place-content: center;
+      margin: 0 7% 0 24px;
+      border: 1px solid rgba(196, 230, 237, 0.42);
+      border-radius: 50%;
+      color: var(--ice);
+      text-align: center;
+      transform: rotate(9deg);
+    }
+
+    .edition-stamp::before,
+    .edition-stamp::after {
+      position: absolute;
+      border: 1px solid rgba(196, 230, 237, 0.28);
+      border-radius: 50%;
+      content: "";
+      inset: 7px;
+    }
+
+    .edition-stamp::after {
+      inset: -6px;
+      border-style: dashed;
+      opacity: 0.62;
+      animation: stamp-turn 42s linear infinite;
+    }
+
+    .edition-stamp strong {
+      font-family: Georgia, serif;
+      font-size: 2.5rem;
+      font-weight: 400;
+      line-height: 0.95;
+    }
+
+    .edition-stamp span {
+      margin-top: 6px;
+      font-size: 0.53rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    .header-decoration {
+      display: none;
+    }
+
+    .calendar-grid {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 21px);
+    }
+
+    .day-card {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      min-height: 138px;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 24px 21px 31px;
+      border: 1px solid rgba(255, 255, 255, 0.73);
+      border-radius: 4px 24px 5px 22px;
+      color: var(--ink);
+      background: #f2e4c9;
+      box-shadow: 0 13px 30px rgba(2, 8, 20, 0.29), 0 2px 0 rgba(255, 255, 255, 0.2) inset;
+      cursor: pointer;
+      text-align: left;
+      transform: rotate(-0.7deg);
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 240ms ease, filter 240ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .day-card::before {
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(23, 36, 59, 0.2);
+      border-radius: 2px 18px 3px 16px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .day-card::after {
+      position: absolute;
+      top: -34px;
+      right: -25px;
+      width: 100px;
+      height: 100px;
+      border: 1px solid rgba(23, 36, 59, 0.09);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .day-card__number {
+      position: relative;
+      z-index: 1;
+      font-family: "Iowan Old Style", Georgia, serif;
+      font-size: clamp(2.35rem, 5.2vw, 3.45rem);
+      font-weight: 500;
+      letter-spacing: -0.09em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-card__symbol {
+      position: relative;
+      z-index: 1;
+      margin: 0 7px 4px 0;
+      color: rgba(23, 36, 59, 0.76);
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1;
+      animation: ornament-sway 5s ease-in-out infinite;
+      transform-origin: 50% 0;
+    }
+
+    .day-card__caption {
+      position: absolute;
+      right: 19px;
+      bottom: 17px;
+      left: 21px;
+      color: rgba(23, 36, 59, 0.66);
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+    }
+
+    .day-card__mark {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border: 1px solid rgba(23, 36, 59, 0.32);
+      border-radius: 50%;
+      color: #fff4df;
+      background: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .day-card:nth-child(5n + 1) {
+      background: #efd9b7;
+      border-radius: 4px 28px 5px 20px;
+      transform: rotate(-1.1deg);
+    }
+
+    .day-card:nth-child(5n + 2) {
+      background: #ead9e2;
+      border-radius: 25px 5px 22px 4px;
+      transform: rotate(0.8deg);
+    }
+
+    .day-card:nth-child(5n + 3) {
+      background: #d7e9dc;
+      border-radius: 4px 20px 5px 26px;
+      transform: rotate(-0.5deg);
+    }
+
+    .day-card:nth-child(5n + 4) {
+      background: #d8e2ef;
+      border-radius: 22px 4px 26px 5px;
+      transform: rotate(1deg);
+    }
+
+    .day-card:nth-child(5n) {
+      background: #f0e5c4;
+      border-radius: 5px 24px 4px 18px;
+      transform: rotate(-0.8deg);
+    }
+
+    .day-card:hover {
+      z-index: 2;
+      filter: brightness(1.06);
+      box-shadow: 0 23px 42px rgba(2, 8, 20, 0.4), 0 0 24px rgba(131, 227, 194, 0.13);
+      transform: translateY(-7px) rotate(0) scale(1.025);
+    }
+
+    .day-card.is-celebrating {
+      animation: card-celebrate 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .day-card:focus-visible,
+    .modal-button:focus-visible,
+    .close-button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      padding: 20px;
+      place-items: center;
+      background: rgba(5, 10, 25, 0.82);
+      backdrop-filter: blur(12px);
+      animation: fade-in 200ms ease both;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(100%, 440px);
+      padding: 42px 32px 32px;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 5px 28px 5px 25px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(196, 230, 237, 0.55), transparent 37%),
+        linear-gradient(145deg, #fff5e3, #e6d9cf);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55), 0 0 55px rgba(131, 227, 194, 0.12);
+      text-align: center;
+      animation: modal-enter 200ms ease both;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .close-button:hover {
+      background: rgba(23, 36, 59, 0.09);
+    }
+
+    .modal-decoration {
+      margin: 0 0 10px;
+      color: #a94c67;
+      font-size: 1.25rem;
+    }
+
+    .modal-day {
+      margin: 0;
+      color: #a94c67;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .modal-card h2 {
+      margin: 14px 0 28px;
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      font-size: clamp(1.5rem, 5vw, 1.9rem);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+
+    .modal-content {
+      margin: -12px 0 28px;
+      font-size: clamp(1.1rem, 4vw, 1.35rem);
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+
+    .modal-button {
+      min-height: 48px;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 3px 16px 3px 14px;
+      color: #fff7eb;
+      background: #27395b;
+      box-shadow: 0 8px 18px rgba(23, 36, 59, 0.25);
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .modal-button:hover {
+      transform: translateY(-1px);
+      background: #a94c67;
+    }
+
+    .celebration-layer {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .celebration-particle {
+      --particle-x: 0px;
+      --particle-y: 0px;
+      position: absolute;
+      left: var(--origin-x);
+      top: var(--origin-y);
+      font-size: var(--particle-size, 12px);
+      line-height: 1;
+      animation: particle-burst var(--particle-duration, 900ms) cubic-bezier(0.12, 0.55, 0.25, 1) forwards;
+    }
+
+    .celebration-particle--snow {
+      color: #fff;
+      filter: drop-shadow(0 2px 4px rgba(196, 230, 237, 0.7));
+      animation-name: snow-burst;
+    }
+
+    .celebration-particle--confetti {
+      width: 8px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--particle-color);
+      animation-name: confetti-fall;
+    }
+
+    .celebration-particle--firework {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      color: var(--particle-color);
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor;
+      animation-name: firework-burst;
+    }
+
+    .celebration-particle--ribbon {
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--particle-color);
+      animation-name: ribbon-swish;
+    }
+
+    @keyframes snowfall {
+      to {
+        background-position: 0 230px;
+      }
+    }
+
+    @keyframes aurora-drift {
+      0% { transform: translate3d(-2%, 0, 0) scale(1); }
+      100% { transform: translate3d(3%, 2%, 0) scale(1.08); }
+    }
+
+    @keyframes stamp-turn {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ornament-sway {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    @keyframes star-twinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0); }
+      50% { opacity: 1; transform: scale(1.14) rotate(20deg); }
+    }
+
+    .winter-scene {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .winter-scene::before,
+    .winter-scene::after {
+      position: absolute;
+      right: -5%;
+      bottom: 0;
+      left: -5%;
+      height: clamp(120px, 24vh, 250px);
+      content: "";
+    }
+
+    .winter-scene::before {
+      opacity: 0.6;
+      background: linear-gradient(160deg, #263653, #182541 70%);
+      clip-path: polygon(0 100%, 0 56%, 10% 66%, 21% 28%, 31% 68%, 44% 43%, 55% 75%, 70% 31%, 82% 68%, 92% 39%, 100% 63%, 100% 100%);
+    }
+
+    .winter-scene::after {
+      height: clamp(76px, 14vh, 145px);
+      background: linear-gradient(180deg, #17233c, #111b31);
+      clip-path: polygon(0 100%, 0 55%, 13% 36%, 26% 62%, 39% 25%, 51% 59%, 66% 38%, 78% 66%, 89% 31%, 100% 56%, 100% 100%);
+    }
+
+    .moon {
+      position: absolute;
+      top: 8%;
+      right: 12%;
+      color: #ffe8bc;
+      font-family: Georgia, serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 1;
+      opacity: 0.86;
+      text-shadow: 0 0 34px rgba(255, 222, 164, 0.3);
+      transform: rotate(-24deg);
+    }
+
+    .sky-star {
+      position: absolute;
+      color: #d7ecf6;
+      animation: star-twinkle 3s ease-in-out infinite;
+    }
+
+    .sky-star--one { top: 17%; left: 12%; font-size: 1rem; }
+    .sky-star--two { top: 11%; left: 64%; font-size: 0.72rem; animation-delay: 1s; }
+    .sky-star--three { top: 35%; right: 8%; font-size: 1.2rem; animation-delay: 1.8s; }
+    .sky-star--four { top: 42%; left: 6%; font-size: 0.65rem; animation-delay: 0.5s; }
+
+    .forest {
+      position: absolute;
+      right: 0;
+      bottom: 5vh;
+      left: 0;
+      height: 180px;
+    }
+
+    .forest--back {
+      bottom: 8vh;
+      opacity: 0.37;
+    }
+
+    .pine {
+      position: absolute;
+      bottom: 0;
+      width: 39px;
+      height: 100px;
+      background: #15253b;
+      clip-path: polygon(50% 0, 61% 23%, 77% 23%, 67% 40%, 84% 40%, 71% 58%, 94% 58%, 65% 80%, 65% 100%, 35% 100%, 35% 80%, 6% 58%, 29% 58%, 16% 40%, 33% 40%, 23% 23%, 39% 23%);
+      transform-origin: 50% 100%;
+      animation: tree-sway 7s ease-in-out infinite;
+    }
+
+    .forest--back .pine {
+      width: 52px;
+      height: 142px;
+      background: #24334d;
+    }
+
+    .pine:nth-child(1) { left: 4%; height: 94px; }
+    .pine:nth-child(2) { left: 17%; height: 125px; animation-delay: -2s; }
+    .pine:nth-child(3) { left: 85%; height: 118px; animation-delay: -1s; }
+    .pine:nth-child(4) { left: 94%; height: 88px; animation-delay: -3s; }
+    .forest--back .pine:nth-child(1) { left: 10%; }
+    .forest--back .pine:nth-child(2) { left: 30%; height: 104px; }
+    .forest--back .pine:nth-child(3) { left: 72%; height: 120px; }
+    .forest--back .pine:nth-child(4) { left: 91%; height: 96px; }
+
+    @media (max-width: 599px) {
+      .calendar-header {
+        min-height: 0;
+        margin-bottom: 28px;
+      }
+
+      h1 {
+        font-size: clamp(2.1rem, 9.5vw, 3.2rem);
+      }
+
+      .header-intro {
+        max-width: 265px;
+        font-size: 0.84rem;
+      }
+
+      .edition-stamp {
+        width: 82px;
+        height: 82px;
+        margin: 4px 0 0 8px;
+      }
+
+      .edition-stamp::before { inset: 5px; }
+      .edition-stamp::after { inset: -4px; }
+      .edition-stamp strong { font-size: 1.7rem; }
+      .edition-stamp span { font-size: 0.4rem; }
+    }
+
+    @media (min-width: 390px) and (max-width: 699px) {
+      .day-card {
+        min-height: 126px;
+        padding: 18px 13px 29px;
+      }
+
+      .day-card__number { font-size: 2rem; }
+      .day-card__symbol { margin-right: 1px; font-size: 1.55rem; }
+      .day-card__caption { right: 12px; left: 13px; font-size: 0.47rem; }
+    }
+
+    @media (max-width: 389px) {
+      .calendar-app {
+        padding: 34px 16px 42px;
+      }
+
+      .calendar-header {
+        margin-bottom: 24px;
+      }
+
+      .calendar-grid {
+        gap: 12px;
+      }
+
+      .day-card {
+        min-height: 128px;
+        padding: 21px 16px 30px;
+      }
+    }
+
+    @keyframes tree-sway {
+      0%, 100% { transform: rotate(-1deg); }
+      50% { transform: rotate(1deg); }
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--aurora);
+      box-shadow: 0 0 13px rgba(131, 227, 194, 0.9);
+      animation: dot-pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes dot-pulse {
+      50% { opacity: 0.45; box-shadow: 0 0 4px rgba(131, 227, 194, 0.5); }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modal-enter {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes card-celebrate {
+      0%, 100% { filter: brightness(1); }
+      35% { filter: brightness(1.18) drop-shadow(0 0 18px rgba(255, 244, 223, 0.42)); transform: translateY(-5px) rotate(0) scale(1.035); }
+    }
+
+    @keyframes particle-burst {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotate(0); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(1) rotate(var(--particle-rotate, 180deg)); }
+    }
+
+    @keyframes snow-burst {
+      0% { opacity: 0; transform: translate(0, -10px) scale(0.2) rotate(0); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--particle-x), 170px) scale(1.1) rotate(220deg); }
+    }
+
+    @keyframes confetti-fall {
+      0% { opacity: 0; transform: translate(0, -20px) scale(0.5) rotate(0); }
+      12% { opacity: 1; }
+      100% { opacity: 0.15; transform: translate(var(--particle-x), var(--particle-y)) scale(1) rotate(var(--particle-rotate, 540deg)); }
+    }
+
+    @keyframes firework-burst {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+      10% { opacity: 1; }
+      65% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(0); }
+    }
+
+    @keyframes ribbon-swish {
+      0% { opacity: 0; transform: translate(0, 0) scaleX(0.2) rotate(0); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scaleX(1) rotate(var(--particle-rotate, 270deg)); }
+    }
+
+    @media (min-width: 390px) {
+      .calendar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .calendar-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    @media (max-height: 680px) and (min-width: 700px) {
+      .calendar-app {
+        padding-top: 24px;
+        padding-bottom: 28px;
+      }
+
+      .calendar-header {
+        min-height: 150px;
+        margin-bottom: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      body {
+        color: var(--ink);
+        background: #fff;
+      }
+
+      .eyebrow,
+      .calendar-header h1,
+      .header-intro,
+      .edition-stamp {
+        color: var(--ink);
+      }
+
+      .calendar-header h1 em {
+        color: #a94c67;
+      }
+
+      .edition-stamp,
+      .edition-stamp::before,
+      .edition-stamp::after {
+        border-color: rgba(23, 36, 59, 0.45);
+      }
+
+      body::before,
+      body::after,
+      .modal-backdrop,
+      .winter-scene {
+        display: none !important;
+      }
+
+      .calendar-app {
+        min-height: 0;
+        padding: 24px;
+      }
+
+      .calendar-header {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="celebration-layer" id="celebration-layer" aria-hidden="true"></div>
+  <div class="winter-scene" aria-hidden="true">
+    <span class="moon">☾</span>
+    <span class="sky-star sky-star--one">✦</span>
+    <span class="sky-star sky-star--two">✧</span>
+    <span class="sky-star sky-star--three">✦</span>
+    <span class="sky-star sky-star--four">✧</span>
+    <div class="forest forest--back">
+      <span class="pine"></span><span class="pine"></span><span class="pine"></span><span class="pine"></span>
+    </div>
+    <div class="forest">
+      <span class="pine"></span><span class="pine"></span><span class="pine"></span><span class="pine"></span>
+    </div>
+  </div>
+  <main class="calendar-app" id="calendar-app">
+    <header class="calendar-header">
+      <div class="header-copy">
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> ŠIAURĖS PAŠTAS · ŽIEMOS LAIŠKAI</p>
+        <h1 tabindex="-1">Žiemos<br><em>stebuklų</em> kalendorius</h1>
+        <p class="header-intro">Dešimt mažų laiškų iš šiaurės. Atverk po vieną ir įsileisk žiemos stebuklą.</p>
+      </div>
+      <div class="edition-stamp" aria-hidden="true">
+        <strong>24</strong>
+        <span>GRUODŽIO</span>
+      </div>
+    </header>
+    <section class="calendar-grid" id="calendar-grid" aria-label="Kalėdų advento kalendorius"></section>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section
+      class="modal-card"
+      id="challenge-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="challenge-title"
+      aria-describedby="challenge-description"
+    >
+      <button class="close-button" id="close-button" type="button" aria-label="Uždaryti iššūkį">×</button>
+      <p class="modal-decoration" aria-hidden="true">✦</p>
+      <p class="modal-day" id="modal-day"></p>
+      <h2 id="challenge-title">Advento iššūkis</h2>
+      <p class="modal-content" id="challenge-description">Šios dienos iššūkis dar laukia!</p>
+      <button class="modal-button" id="return-button" type="button">Grįžti į kalendorių</button>
+    </section>
+  </div>
+
+  <noscript>
+    <p>Norint atidaryti kalendoriaus langelius, reikia įjungti JavaScript.</p>
+  </noscript>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "advento-kalendorius-opened";
+      const days = Array.from({ length: 10 }, (_, index) => ({
+        id: index + 15,
+        content: "Šios dienos iššūkis dar laukia!"
+      }));
+      const motifs = ["✦", "❄", "✧", "♡", "♢", "☾", "✷", "♧", "❋", "✩"];
+
+      const grid = document.getElementById("calendar-grid");
+      const app = document.getElementById("calendar-app");
+      const backdrop = document.getElementById("modal-backdrop");
+      const dialog = document.getElementById("challenge-dialog");
+      const modalDay = document.getElementById("modal-day");
+      const closeButton = document.getElementById("close-button");
+      const returnButton = document.getElementById("return-button");
+      const celebrationLayer = document.getElementById("celebration-layer");
+      let openedDays = readOpenedDays();
+      let activeDayButton = null;
+      let previousBodyOverflow = "";
+      let backdropPointerStarted = false;
+
+      function readOpenedDays() {
+        let saved;
+        try {
+          saved = localStorage.getItem(STORAGE_KEY);
+        } catch (error) {
+          console.error("Nepavyko nuskaityti kalendoriaus būsenos iš localStorage.", error);
+          return [];
+        }
+        if (saved === null) return [];
+
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed) || parsed.some((id) =>
+            !Number.isInteger(id) || id < 15 || id > 24
+          )) {
+            localStorage.removeItem(STORAGE_KEY);
+            return [];
+          }
+          return [...new Set(parsed)];
+        } catch (error) {
+          console.error("Kalendoriaus būsena netaisyklinga, atkuriama tuščia būsena.", error);
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (removeError) {
+            console.error("Nepavyko pašalinti netaisyklingos kalendoriaus būsenos.", removeError);
+          }
+          return [];
+        }
+      }
+
+      function saveOpenedDays() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(openedDays));
+        } catch (error) {
+          console.error("Nepavyko išsaugoti kalendoriaus būsenos localStorage.", error);
+        }
+      }
+
+      function createCelebration(id, sourceButton) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const rect = sourceButton && typeof sourceButton.getBoundingClientRect === "function"
+          ? sourceButton.getBoundingClientRect()
+          : sourceButton;
+        const originX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+        const originY = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+        const celebratingButton = grid.querySelector(`.day-card[aria-label^="${id} dienos"]`);
+
+        if (celebratingButton) {
+          celebratingButton.classList.add("is-celebrating");
+          window.setTimeout(() => celebratingButton.classList.remove("is-celebrating"), 650);
+        }
+
+        if (id === 24) {
+          createFirework(window.innerWidth * 0.5, window.innerHeight * 0.38, 52);
+          window.setTimeout(() => createFirework(window.innerWidth * 0.28, window.innerHeight * 0.28, 38), 180);
+          window.setTimeout(() => createFirework(window.innerWidth * 0.72, window.innerHeight * 0.32, 38), 360);
+          createConfetti(originX, originY, 34);
+          return;
+        }
+
+        const effectByDay = {
+          15: "snow",
+          16: "sparkle",
+          17: "confetti",
+          18: "ribbon",
+          19: "snow",
+          20: "sparkle",
+          21: "confetti",
+          22: "ribbon",
+          23: "sparkle"
+        };
+
+        switch (effectByDay[id]) {
+          case "snow":
+            createSnow(originX, originY, 28);
+            break;
+          case "confetti":
+            createConfetti(originX, originY, 32);
+            break;
+          case "ribbon":
+            createRibbons(originX, originY, 24);
+            break;
+          default:
+            createSparkles(originX, originY, 22);
+        }
+      }
+
+      function createParticle(type, originX, originY) {
+        const particle = document.createElement("span");
+        particle.className = `celebration-particle celebration-particle--${type}`;
+        particle.style.setProperty("--origin-x", `${originX}px`);
+        particle.style.setProperty("--origin-y", `${originY}px`);
+        return particle;
+      }
+
+      function finishParticle(particle) {
+        particle.addEventListener("animationend", () => particle.remove(), { once: true });
+        window.setTimeout(() => particle.remove(), 1800);
+      }
+
+      function createSnow(originX, originY, count) {
+        const symbols = ["❄", "✦", "❅"];
+        for (let index = 0; index < count; index += 1) {
+          const particle = createParticle("snow", originX, originY);
+          particle.textContent = symbols[index % symbols.length];
+          particle.style.setProperty("--particle-x", `${(Math.random() - 0.5) * 240}px`);
+          particle.style.setProperty("--particle-y", `${Math.random() * 50}px`);
+          particle.style.setProperty("--particle-size", `${7 + Math.random() * 11}px`);
+          particle.style.setProperty("--particle-duration", `${900 + Math.random() * 700}ms`);
+          particle.style.animationDelay = `${Math.random() * 180}ms`;
+          celebrationLayer.append(particle);
+          finishParticle(particle);
+        }
+      }
+
+      function createConfetti(originX, originY, count) {
+        const colors = ["#83e3c2", "#ff9e80", "#ffd68a", "#c4e6ed", "#d8a7bd"];
+        for (let index = 0; index < count; index += 1) {
+          const angle = (Math.PI * 2 * index) / count + Math.random() * 0.3;
+          const distance = 90 + Math.random() * 150;
+          const particle = createParticle("confetti", originX, originY);
+          particle.style.setProperty("--particle-color", colors[index % colors.length]);
+          particle.style.setProperty("--particle-x", `${Math.cos(angle) * distance}px`);
+          particle.style.setProperty("--particle-y", `${Math.sin(angle) * distance + 145}px`);
+          particle.style.setProperty("--particle-rotate", `${180 + Math.random() * 720}deg`);
+          particle.style.setProperty("--particle-duration", `${900 + Math.random() * 650}ms`);
+          particle.style.animationDelay = `${Math.random() * 130}ms`;
+          celebrationLayer.append(particle);
+          finishParticle(particle);
+        }
+      }
+
+      function createRibbons(originX, originY, count) {
+        const colors = ["#ff9e80", "#83e3c2", "#ffd68a", "#c4e6ed"];
+        for (let index = 0; index < count; index += 1) {
+          const angle = (Math.PI * 2 * index) / count;
+          const distance = 110 + Math.random() * 100;
+          const particle = createParticle("ribbon", originX, originY);
+          particle.style.setProperty("--particle-color", colors[index % colors.length]);
+          particle.style.setProperty("--particle-x", `${Math.cos(angle) * distance}px`);
+          particle.style.setProperty("--particle-y", `${Math.sin(angle) * distance + 90}px`);
+          particle.style.setProperty("--particle-rotate", `${angle * 80}deg`);
+          particle.style.setProperty("--particle-duration", `${850 + Math.random() * 500}ms`);
+          celebrationLayer.append(particle);
+          finishParticle(particle);
+        }
+      }
+
+      function createSparkles(originX, originY, count) {
+        for (let index = 0; index < count; index += 1) {
+          const particle = createParticle("sparkle", originX, originY);
+          particle.textContent = index % 3 === 0 ? "✦" : "✧";
+          particle.style.color = index % 2 === 0 ? "#fff4df" : "#83e3c2";
+          particle.style.setProperty("--particle-x", `${(Math.random() - 0.5) * 280}px`);
+          particle.style.setProperty("--particle-y", `${(Math.random() - 0.5) * 220}px`);
+          particle.style.setProperty("--particle-size", `${8 + Math.random() * 12}px`);
+          particle.style.setProperty("--particle-duration", `${700 + Math.random() * 700}ms`);
+          particle.style.animationDelay = `${Math.random() * 220}ms`;
+          celebrationLayer.append(particle);
+          finishParticle(particle);
+        }
+      }
+
+      function createFirework(originX, originY, count) {
+        const colors = ["#83e3c2", "#ff9e80", "#ffd68a", "#c4e6ed", "#fff4df"];
+        for (let index = 0; index < count; index += 1) {
+          const angle = (Math.PI * 2 * index) / count;
+          const distance = 80 + Math.random() * 125;
+          const particle = createParticle("firework", originX, originY);
+          particle.style.setProperty("--particle-color", colors[index % colors.length]);
+          particle.style.setProperty("--particle-x", `${Math.cos(angle) * distance}px`);
+          particle.style.setProperty("--particle-y", `${Math.sin(angle) * distance}px`);
+          particle.style.setProperty("--particle-duration", `${760 + Math.random() * 420}ms`);
+          particle.style.animationDelay = `${Math.random() * 90}ms`;
+          celebrationLayer.append(particle);
+          finishParticle(particle);
+        }
+      }
+
+      function renderDays() {
+        const fragment = document.createDocumentFragment();
+
+        days.forEach(({ id }) => {
+          const isOpened = openedDays.includes(id);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "day-card";
+          button.setAttribute("aria-label", `${id} dienos iššūkis${isOpened ? ", jau atidaryta" : ""}`);
+          button.setAttribute("aria-pressed", String(isOpened));
+
+          const number = document.createElement("span");
+          number.className = "day-card__number";
+          number.textContent = id;
+          button.append(number);
+
+          const symbol = document.createElement("span");
+          symbol.className = "day-card__symbol";
+          symbol.setAttribute("aria-hidden", "true");
+          symbol.textContent = motifs[id - 15];
+          button.append(symbol);
+
+          const caption = document.createElement("span");
+          caption.className = "day-card__caption";
+          caption.setAttribute("aria-hidden", "true");
+          caption.textContent = "Atverk laišką";
+          button.append(caption);
+
+          if (isOpened) {
+            const mark = document.createElement("span");
+            mark.className = "day-card__mark";
+            mark.setAttribute("aria-hidden", "true");
+            mark.textContent = "✓";
+            button.append(mark);
+          }
+
+          button.addEventListener("click", () => openDay(id, button));
+          fragment.append(button);
+        });
+
+        grid.replaceChildren(fragment);
+      }
+
+      function openDay(id, button) {
+        const day = days.find((item) => item.id === id);
+        if (!day) return;
+
+        activeDayButton = button;
+        modalDay.textContent = `${id} diena`;
+        document.getElementById("challenge-description").textContent = day.content;
+
+        if (!openedDays.includes(id)) {
+          const sourceRect = button.getBoundingClientRect();
+          openedDays.push(id);
+          saveOpenedDays();
+          renderDays();
+          activeDayButton = grid.querySelector(`.day-card[aria-label^="${id} dienos"]`);
+          createCelebration(id, sourceRect);
+        }
+
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        app.setAttribute("aria-hidden", "true");
+        app.setAttribute("inert", "");
+        backdrop.hidden = false;
+        closeButton.focus();
+      }
+
+      function closeModal() {
+        if (backdrop.hidden) return;
+        backdrop.hidden = true;
+        app.removeAttribute("aria-hidden");
+        app.removeAttribute("inert");
+        document.body.style.overflow = previousBodyOverflow;
+
+        if (activeDayButton && activeDayButton.isConnected) {
+          activeDayButton.focus();
+        } else {
+          document.querySelector("h1").focus();
+        }
+      }
+
+      function trapFocus(event) {
+        if (event.key !== "Tab") return;
+        const focusable = [closeButton, returnButton];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      closeButton.addEventListener("click", closeModal);
+      returnButton.addEventListener("click", closeModal);
+
+      document.addEventListener("keydown", (event) => {
+        if (backdrop.hidden) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeModal();
+        } else {
+          trapFocus(event);
+        }
+      });
+
+      backdrop.addEventListener("pointerdown", (event) => {
+        backdropPointerStarted = event.target === backdrop;
+      });
+      backdrop.addEventListener("pointerup", (event) => {
+        if (backdropPointerStarted && event.target === backdrop) closeModal();
+        backdropPointerStarted = false;
+      });
+      backdrop.addEventListener("pointercancel", () => {
+        backdropPointerStarted = false;
+      });
+
+      renderDays();
+    })();
+  </script>
+</body>
+</html>
